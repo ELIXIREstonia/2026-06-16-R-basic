@@ -1,7 +1,7 @@
 ---
 title: "Introduction to R"
 author: "Priit Adler & Nurlan Kerimov"
-date: "2026-03-05"
+date: "2026-06-16"
 output: html_document
 ---
 
@@ -9,11 +9,12 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-## Introduction to Rstudio UI
+## Introduction to RStudio UI
 
-You can find this and the data files from ELIXIREstonia github. <https://github.com/ELIXIREstonia/2026-03-05-R-basic>.
+You can find this material and the data files in the [course repository](https://github.com/ELIXIREstonia/2026-06-16-R-basic).
 
-For groups with complete beginners, start with `R-basic-warmup.Rmd` before this instructor material.
+For groups with complete beginners, start with `R-basic-warmup.Rmd`. This
+document contains the solutions for the main training material.
 
 RStudio is an integrated development environment (IDE) tailored for efficient and user-friendly R programming. Once launched, the RStudio UI presents itself in a segmented manner, primarily divided into four main panes.
 
@@ -31,9 +32,9 @@ see: <https://rstudio.github.io/cheatsheets/html/rstudio-ide.html> for more deta
 
 R is a popular open-source programming language and environment for statistical computing and graphics. In this section, we will cover basic R syntax, functions, data structures, and data manipulation using the tidyverse.
 
-You can find this and the data files from ELIXIREstonia github. `https://github.com/ELIXIREstonia/2026-03-05-R-basic`.
+You can find this material and the data files in the [course repository](https://github.com/ELIXIREstonia/2026-06-16-R-basic).
 
-There is follow up course on R and ggplot2 <https://github.com/ELIXIREstonia/2024-10-09-R-visualisation> that is meant as logical continuation after you have finished this document.
+The follow-up course on R and ggplot2 takes place on June 17, 2026. Its materials are in the [R visualisation course repository](https://github.com/ELIXIREstonia/2026-06-17-R-visualisation).
 
 ### R Syntax and Basic Functions
 
@@ -45,13 +46,14 @@ There is follow up course on R and ggplot2 <https://github.com/ELIXIREstonia/202
 ```
 
 ```{r}
-# Variables 
+# Variables
 x <- 10
-y <- 20
+y = 20
 x + y
-
-# is (x <- 10) same with (x = 10)
 ```
+
+Both `<-` and `=` can assign values. In R code, `<-` is the conventional
+assignment operator, while `=` is commonly used for named function arguments.
 
 ```{r}
 # Functions
@@ -59,12 +61,20 @@ mean(c(1, 2, 3, 4, 5))
 max(c(1, 2, 3, 4, 5))
 # remember the 'c()'- concatenate function 
 
-# function with named arguments
-my_sum <- function(a, b=NULL) {
+# Function with one required argument and one default value
+my_sum <- function(a, b = 0) {
   return(a + b)
 }
-my_sum(5, 7)
+
+my_sum(a = 5)
+my_sum(a = 5, b = 7)
 ```
+
+Arguments without default values, such as `a`, must be provided. Arguments with
+defaults, such as `b = 0`, can be omitted when the default is suitable. Supplying
+`b` in the second call overrides its default. Many R functions provide useful
+defaults so that only the arguments relevant to the current task need to be
+specified.
 
 ### Task: **Budgeting for a Party**
 
@@ -129,8 +139,11 @@ total_cost
 
 # Function to calculate total party cost based on attendees
 total_party_cost <- function(num_people) {
-  venue_cost + (food_cost_per_person * num_people) + 
-    (drink_cost_per_person * num_people) + entertainment_cost
+  venue <- 100
+  foodpp <- 15
+  drinkspp <- 5
+  ent <- 50
+  return(venue + num_people * (foodpp + drinkspp) + ent)
 }
 
 # Test the function with different attendee numbers
@@ -172,6 +185,32 @@ df <- data.frame(
 )
 print(df)
 ```
+
+You can access one column of a data frame with `$`:
+
+```{r}
+df$age
+```
+
+Use square brackets to select values by position or condition. Inside the brackets,
+put rows before the comma and columns after it: `data[rows, columns]`. Leaving one
+side empty means "all rows" or "all columns".
+
+```{r}
+# First row, all columns
+df[1, ]
+
+# First 2 rows, all columns
+df[1:2, ]
+
+# All rows, name and city columns
+df[, c("name", "city")]
+
+# Rows where age is greater than 25, then only name and city
+df[df$age > 25, c("name", "city")]
+```
+
+Matrices use the same `[rows, columns]` order.
 
 4.  **Lists**: A versatile data structure that can store elements of different data types and structures, including vectors, matrices, data frames and other lists. Lists are useful for organizing and storing hierarchical or nested data.
 
@@ -216,7 +255,7 @@ You have been given data about students from three different classes: Biology, C
 
 5.  **Analysis**:
 
-    -   Using the data frame, filter out all students who scored above 85 and print their names and classes.
+    -   Using `$` and `[rows, columns]`, select all students who scored above 85 and print their names and classes.
 
     -   Using the matrix, calculate the average score of students from each class.
 
@@ -287,7 +326,7 @@ print(paste("Physics:", avg_score_physics))
 ## Loading the Tidyverse
 
 ```{r message=FALSE}
-# Install tidyverse if not already installed
+# Install tidyverse only if it is not already available
 if (!requireNamespace("tidyverse", quietly = TRUE)) {
   install.packages("tidyverse")
 }
@@ -296,6 +335,18 @@ if (!requireNamespace("tidyverse", quietly = TRUE)) {
 library(tidyverse)
 ```
 
+Packages normally need to be installed only once on a computer, but they must be
+loaded with `library()` in each new R session. The check above installs
+`tidyverse` only when it is missing.
+
+The tidyverse is a collection of packages rather than a single package. In the
+following sections, `read_csv()` and `read_tsv()` come from `readr`, `tibble()`
+comes from `tibble`, the data-manipulation verbs such as `filter()`, `mutate()`,
+and `summarize()` come from `dplyr`, and the pivot functions come from `tidyr`.
+The pipe `%>%` originates in `magrittr` and is made available when the tidyverse
+is loaded. We also use base R functions such as `head()`, `mean()`, and
+`round()`.
+
 ## Reading Data from a File
 
 R supports a wide variety of file formats for reading and writing data. Some common formats include:
@@ -303,75 +354,84 @@ R supports a wide variety of file formats for reading and writing data. Some com
 -   CSV (Comma-Separated Values)
 -   TSV (Tab-Separated Values)
 -   Excel (XLS, XLSX)
--   .. and few others
+-   Other formats supported by additional packages
 
-The `tidyverse` packages, such as `readr` and `readxl`, provide functions for reading data from many of these formats. In this workshop, we'll focus on reading data from CSV, TSV.
+The `readr` package, which is part of the tidyverse, provides functions for
+reading CSV and TSV files. The separate `readxl` package reads Excel files. The
+same example data is provided in all three formats so that we can compare them.
 
 ### Reading CSV Data
 
-```{r eval=FALSE}
+```{r}
 # Read data from a CSV file
-
 data_csv <- read_csv("data/Islander_data.csv")
 
 # Display the first few rows of the data
-data_csv
+head(data_csv)
 ```
 
 ### Reading TSV Data
 
-Remove `#` from second and last row to run example
-
 ```{r}
 # Read data from a TSV file
-# data_tsv <- read_tsv("data/Islander_data.tsv")
+data_tsv <- read_tsv("data/Islander_data.tsv")
 
 # Display the first few rows of the data
-# head(data_tsv)
+head(data_tsv)
 ```
 
 ### Reading Excel Data
 
-```{r eval=FALSE}
-# Install readxl package if not already installed
-if (!requireNamespace("readxl", quietly = TRUE)) {
-  install.packages("readxl")
-}
-
-# Load the readxl package
-library(readxl)
-```
-
-Remove `#` from second and last row to run example
-
 ```{r}
-# Read data from an Excel file (pay attention to ::, why is it there?)
+# Read data from an Excel file
 data_excel <- readxl::read_excel("data/Islander_data.xlsx", sheet = "Sheet1")
 
 # Display the first few rows of the data
 head(data_excel)
 ```
 
-For the Excel file, you'll need to remember to specify the correct sheet name using the `sheet` parameter in the `read_excel()` function.
+The `::` notation selects a function from a specific package. Here,
+`readxl::read_excel()` means "use `read_excel()` from the `readxl` package."
+This works without first running `library(readxl)`, and it also makes the source
+of the function explicit. That is especially useful when multiple packages
+provide functions with the same name. The `sheet` argument selects the worksheet
+to read.
 
 ### Task:
 
-Find `Help` panel from the right hand side and search `read_tsv` function. How many different command line arguments does `read_tsv` have defined?
+Open the documentation for `read_tsv()` by searching for it in the **Help**
+panel or by running `?read_tsv`.
+
+Find the argument that limits how many rows are read. Use it to import only the
+first five data rows from `data/Islander_data.tsv`, then use `nrow()` to confirm
+that the result contains five rows.
+
+```{r}
+data_tsv_sample <- read_tsv("data/Islander_data.tsv", n_max = 5)
+nrow(data_tsv_sample)
+```
 
 ## High-Level Overview of the Data with Tidyverse Pipes
 
 Tidyverse pipes, represented by the `%>%` \<ctrl+shift+M\> symbol, allow you to chain together multiple functions in a clear and readable manner. Pipes take the output of one function and use it as the input for the next function, making it easy to follow the sequence of data transformations.
 
-```{r include=FALSE}
-# Create a dummy dataset
+```{r}
+# Use a seed so the random values are reproducible
 set.seed(42)
+
+# Create a small example dataset
 data <- tibble(
-  YourCategory = factor(sample(LETTERS[1:5], 100, replace = TRUE)),
-  YourVariable = rnorm(100, mean = 50, sd = 10),
-  YourOtherVariable = rnorm(100, mean = 20, sd = 2)
+  Participant = sprintf("P%02d", 1:20),
+  Category = factor(rep(LETTERS[1:5], each = 4)),
+  ScoreBefore = round(rnorm(20, mean = 50, sd = 3), 1),
+  ScoreAfter = round(ScoreBefore + rnorm(20, mean = 0, sd = 1), 1)
 )
 head(data)
 ```
+
+`rnorm()` generates random values from a normal distribution. The before scores
+are centered around 50, while the after scores add a smaller random change
+centered around 0. `set.seed(42)` ensures everyone generates the same values.
 
 ### Key dplyr functions
 
@@ -381,10 +441,19 @@ Here are some of the most common and useful functions from the `dplyr` package. 
 
 `filter()` allows you to subset a data frame, retaining rows that match your criteria.
 
+First, here is the function call without a pipe:
+
 ```{r}
-# Keep only the rows where YourCategory is "A"
+head(filter(data, Category == "A"), n = 10)
+```
+
+The same operation can be written with a pipe. The object on the left of `%>%`
+becomes the first argument of the next function:
+
+```{r}
+# Keep only the rows where Category is "A"
 data %>% 
-  filter(YourCategory == "A") %>%
+  filter(Category == "A") %>%
   head(n=10)
 ```
 
@@ -393,9 +462,9 @@ data %>%
 `mutate()` adds new columns that are functions of existing columns. It can also be used to modify existing columns.
 
 ```{r}
-# Create a new column 'YourVariable_plus_100'
+# Calculate the change between the two scores
 data %>%
-  mutate(YourVariable_plus_100 = YourVariable + 100) %>%
+  mutate(ScoreChange = ScoreAfter - ScoreBefore) %>%
   head()
 ```
 
@@ -404,9 +473,9 @@ data %>%
 `select()` allows you to choose specific columns from a data frame.
 
 ```{r}
-# Select only the YourCategory and YourVariable columns
+# Select only the participant, category, and before score
 data %>%
-  select(YourCategory, YourVariable) %>%
+  select(Participant, Category, ScoreBefore) %>%
   head()
 ```
 
@@ -415,14 +484,14 @@ data %>%
 `arrange()` works similarly to `filter()` except that instead of selecting rows, it changes their order.
 
 ```{r}
-# Arrange the data by YourVariable in ascending order
+# Arrange the data by ScoreBefore in ascending order
 data %>%
-  arrange(YourVariable) %>%
+  arrange(ScoreBefore) %>%
   head()
 
 # Arrange in descending order
 data %>%
-  arrange(desc(YourVariable)) %>%
+  arrange(desc(ScoreBefore)) %>%
   head()
 ```
 
@@ -431,53 +500,66 @@ data %>%
 `rename()` is used to change the names of columns. The syntax is `new_name = old_name`.
 
 ```{r}
-# Rename YourCategory to Category
+# Rename Category to Group
 data %>%
-  rename(Category = YourCategory) %>%
+  rename(Group = Category) %>%
   head()
 ```
 
 #### `group_by()` and `summarize()` - Working with grouped data
 
-In the following example, we'll use pipes to perform a series of operations on our dataset: 1. Group the data by a specific category (`group_by`) 2. Calculate summary statistics for each group (`summarize`) 3. Sort the resulting summary by a specific statistic (`arrange`)
+In the following example, the pipeline performs three operations:
+
+1.  Groups the data by category with `group_by()`.
+2.  Calculates summary statistics for each group with `summarize()`.
+3.  Sorts the summary with `arrange()`.
 
 The `group_by()` function is used to group a data frame by one or more variables. When you group a data frame, any subsequent operations you perform will be done on a per-group basis. This is incredibly powerful when combined with `summarize()`.
 
 The `summarize()` function collapses a data frame to a single row of summary statistics. When used on a grouped data frame, it will compute the summary statistics for each group.
 
-Let's see an example where we calculate the mean of `YourVariable` and the count of observations for each `YourCategory`.
+Let's see an example where we calculate the mean before score and the number of observations for each `Category`.
 
 ```{r}
 # Summarize the data
 data_summary <- data %>% 
-  group_by(YourCategory) %>%
+  group_by(Category) %>%
   summarize(
-    mean_value = mean(YourVariable, na.rm = TRUE),
+    mean_before = mean(ScoreBefore, na.rm = TRUE),
     n = n()
   ) %>%
-  arrange(desc(mean_value))
+  arrange(desc(mean_before))
 
 head(data_summary)
 ```
 
-In the above code, replace `YourCategory` and `YourVariable` with the appropriate column names from your dataset. This will give a high-level overview of the data, summarizing it by the specified category and calculating the mean of the specified variable. The use of pipes makes it easy to understand the sequence of transformations applied to the data.
+This gives a high-level overview of the data by calculating a summary for each category. The pipes make the sequence of transformations easy to follow.
+
+#### `case_when()` - Create values from multiple conditions
+
+`case_when()` creates values according to a series of conditions and is commonly
+used inside `mutate()`. Each rule has the form `condition ~ value`. The rules are
+checked from top to bottom, and the first matching value is used. A final
+`TRUE ~ value` rule provides a fallback for rows that did not match an earlier
+condition.
+
+The pipeline below creates three columns. Assigning the result back to `data`
+updates the object so that the new columns are available in later steps.
 
 ```{r}
-# New column using mutate and case_when statement
-# note that we are overwriting (updating) the original data
+# Add columns and assign the updated data frame back to data
 data <- data %>%
   mutate(
-    HalfOfOtherVariabel = YourOtherVariable / 2, # we can add another column based on existing columns
-    YourGroup = case_when(
-      YourCategory %in% c("A", "B") ~ "Group 1", # combine A and B into Group 1
-      YourCategory %in% c("C", "D") ~ "Group 2", # combine C and D into Group 2
-      TRUE ~ "Other"                             # case_when needs fallback default value, 
-                                                 # if none of the above match
+    ScoreAverage = (ScoreBefore + ScoreAfter) / 2,
+    CategoryGroup = case_when(
+      Category %in% c("A", "B") ~ "Group 1",
+      Category %in% c("C", "D") ~ "Group 2",
+      TRUE ~ "Other"
     ),
-    NewVariable = case_when(
-      YourVariable > 60 ~ YourVariable * 2,  # Double values above 60
-      YourVariable < 40 ~ YourVariable / 2,  # Halve values below 40
-      TRUE ~ YourVariable                    # Keep as is otherwise
+    ScoreResult = case_when(
+      ScoreAfter > ScoreBefore ~ "Improved",
+      ScoreAfter < ScoreBefore ~ "Decreased",
+      TRUE ~ "No change"
     )
   )
 head(data)
@@ -488,53 +570,81 @@ head(data)
 Data reshaping is a common task in data analysis. `tidyr`, another package in the `tidyverse`, provides two powerful functions for this: `pivot_longer()` and `pivot_wider()`. These functions allow you to change the layout of your data between "long" and "wide" formats.
 
 ```{r}
-# We will use dataset fish_encounters
-fish_encounters
+# Use a small subset to keep the example easy to inspect
+pivot_data <- data %>%
+  select(Participant, ScoreBefore, ScoreAfter) %>%
+  head(6)
+
+pivot_data
 ```
-
-#### `pivot_wider()` - From Long to Wide
-
-`pivot_wider()` makes data "wider" by increasing the number of columns and decreasing the number of rows. It's useful when you have an observation scattered across multiple rows.
-
-In the `fish_encounters` example, we have observations for different fish at various stations. We can make this data wider by creating a separate column for each station. The `names_from = station` argument tells `pivot_wider` to get the new column names from the `station` column, and `values_from = seen` tells it to fill the new columns with the values from the `seen` column.
-
-```{r}
-fish_encounters %>%
-  pivot_wider(names_from = station, values_from = seen)
-```
-
-Notice the `NA` values in the result. This is because not every fish was seen at every station. We can replace `NA` with 0 using the `values_fill` argument.
-
-```{r}
-fish_encounters %>%
-  pivot_wider(names_from = station, values_from = seen, values_fill = 0)
-```
-
-##### go to <https://tidyr.tidyverse.org/reference/pivot_wider.html> for more info
 
 #### `pivot_longer()` - From Wide to Long
 
-`pivot_longer()` makes data "longer" by increasing the number of rows and decreasing the number of columns. It's useful when you have observations in separate columns that you want to gather into key-value pairs.
+`pivot_longer()` makes data longer by increasing the number of rows and decreasing the number of columns. Here, the before and after scores are stored in separate columns. We can gather them into:
+
+- a `Time` column containing the original column names.
+- a `Score` column containing their values.
 
 ```{r}
-# we will be using wide dataset called relig_income
-relig_income
+scores_long <- pivot_data %>%
+  pivot_longer(
+    cols = c(ScoreBefore, ScoreAfter),
+    names_to = "Time",
+    values_to = "Score"
+  )
+
+scores_long
 ```
 
-The `relig_income` dataset has income brackets as column names. We can pivot all columns except `religion` into a longer format. The `!religion` syntax is a shortcut to select all columns other than `religion`. The `names_to = "income"` argument creates a new column named "income" to store the column names (the income brackets), and `values_to = "count"` creates a new column named "count" to store the cell values.
+See the [`pivot_longer()` documentation](https://tidyr.tidyverse.org/reference/pivot_longer.html) for more options.
+
+#### `pivot_wider()` - From Long to Wide
+
+`pivot_wider()` performs the reverse operation: it decreases the number of rows and creates columns from the values in another column.
+
+We can turn `scores_long` back into the original layout. The `names_from` argument identifies the column containing the new column names, and `values_from` identifies the column containing their values.
 
 ```{r}
-relig_income %>%
-  pivot_longer(!religion, names_to = "income", values_to = "count")
+scores_wide <- scores_long %>%
+  pivot_wider(
+    names_from = Time,
+    values_from = Score
+  )
 
-# see https://tidyr.tidyverse.org/reference/pivot_longer.html for more info
+scores_wide
 ```
 
-### Task:
+See the [`pivot_wider()` documentation](https://tidyr.tidyverse.org/reference/pivot_wider.html) for more options.
 
-**Task: Analyzing Effects of Drugs on Memory**
+## About the data
 
-Using the "Memory Test on Drugged Islanders Data" dataset, your task is to analyze the effects of the different drugs and their dosages on memory recall.
+In the final exercise, we'll use the [Memory Test on Drugged Islanders Data](https://www.kaggle.com/datasets/steveahn/memory-test-on-drugged-islanders-data?resource=download) dataset.
+
+### Dataset description
+
+The dataset describes an experiment involving memory recall, different drugs
+and dosages, and happy or sad priming. The fictional Islanders are intended to
+mimic human responses to external factors.
+
+The drugs of interest and their three dosage levels are:
+
+-   **A:** Alprazolam (Xanax, long-term), 1 mg / 3 mg / 5 mg
+-   **T:** Triazolam (Halcion, short-term), 0.25 mg / 0.5 mg / 0.75 mg
+-   **S:** Sugar tablet (placebo), 1 tablet / 2 tablets / 3 tablets
+
+Read the data before starting the exercise:
+
+```{r}
+Isd <- read_csv("data/Islander_data.csv")
+head(Isd)
+```
+
+### Task: Describing memory-score differences
+
+Use the Islander dataset to compare memory-score differences across the
+available groups. These summaries describe patterns in this dataset; they do not
+by themselves establish that a drug, dosage, age, or priming condition caused
+the differences.
 
 1.  **Data Exploration**:
 
@@ -556,7 +666,7 @@ Using the "Memory Test on Drugged Islanders Data" dataset, your task is to analy
 
 3.  **Dosage Analysis**:
 
-    -   Group the data by both **`Drug`** and **`dosage`**.
+    -   Group the data by both **`Drug`** and **`Dosage`**.
 
     -   For each drug and dosage combination, calculate the average **`Diff`** in memory scores.
 
@@ -570,21 +680,19 @@ Using the "Memory Test on Drugged Islanders Data" dataset, your task is to analy
 
     -   Calculate the average **`Diff`** in memory scores for each age group and drug combination.
 
-    -   Display the results, and try to infer if age has any impact on the drug's effectiveness.
+    -   Compare the results and describe any differences between age groups.
 
 5.  **Happy/Sad Group Analysis**:
 
-    -   Group the data based on the **`happy/sad group`** column.
+    -   Group the data based on the **`Happy_Sad_group`** column.
 
     -   For each emotion group, calculate the average **`Diff`** in memory scores before and after drug administration.
 
-    -   Compare the results. Does the primed emotion seem to have an effect on the memory scores?
+    -   Compare the results. How do the average differences vary between the two priming groups?
 
-    Find more options from [data-wrangling-cheatsheet](https://www.rstudio.com/wp-content/uploads/2015/02/data-wrangling-cheatsheet.pdf)
+Find more options in the [data transformation cheatsheet](https://rstudio.github.io/cheatsheets/html/data-transformation.html).
 
 ```{r}
-Isd <- read_csv('data/Islander_data.csv')
-
 # 1. Data Exploration
 
 # Display the first 10 rows of the dataset.
@@ -594,7 +702,7 @@ head(Isd, 10)
 # Calculate the overall average of memory scores before and after the drug was administered.
 print("Overall average scores:")
 Isd %>% 
-  summarise(
+  summarize(
     avg_before = mean(Mem_Score_Before),
     avg_after = mean(Mem_Score_After)
   )
@@ -603,7 +711,7 @@ Isd %>%
 print("Drug analysis:")
 Isd %>% 
   group_by(Drug) %>%
-  summarise(
+  summarize(
     avg_diff = mean(Diff),
     n = n()
   ) %>%
@@ -613,7 +721,7 @@ Isd %>%
 print("Dosage analysis:")
 Isd %>%
   group_by(Drug, Dosage) %>%
-  summarise(
+  summarize(
     avg_diff = mean(Diff)
   ) %>%
   arrange(Drug, desc(avg_diff))
@@ -629,7 +737,7 @@ Isd %>%
     )
   ) %>%
   group_by(age_group, Drug) %>%
-  summarise(
+  summarize(
     avg_diff = mean(Diff)
   )
 
@@ -637,31 +745,7 @@ Isd %>%
 print("Happy/Sad group analysis:")
 Isd %>%
   group_by(`Happy_Sad_group`) %>%
-  summarise(
+  summarize(
     avg_diff = mean(Diff)
   )
-```
-
-# About the data
-
-In examples we'll be using a [Kaggle](https://www.kaggle.com/datasets/steveahn/memory-test-on-drugged-islanders-data?resource=download) "**Memory Test on Drugged Islanders Data**" dataset.
-
-Dataset description
-
-:   An experiment on the effects of anti-anxiety medicine on memory recall when being primed with happy or sad memories. The participants were done on novel Islanders whom mimic real-life humans in response to external factors.
-
-    Drugs of interest (known-as) [Dosage 1, 2, 3]:
-
-    A - Alprazolam (Xanax, Long-term) [1mg/3mg/5mg]
-
-    T - Triazolam (Halcion, Short-term) [0.25mg/0.5mg/0.75mg]
-
-    S- Sugar Tablet (Placebo) [1 tab/2tabs/3tabs]
-
-The easiest way to read in the data is to use `read_csv` command:
-
-```{r}
-Isd <- read_csv('data/Islander_data.csv')
-
-Isd
 ```

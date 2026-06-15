@@ -1,16 +1,28 @@
-# 2026-03-05-R-basic
+# 2026-06-16-R-basic
 
 ELIXIR-EE training course on R and RStudio basic usage. Targeted to learners who have no or very little prior experience with R and RStudio.
 
-Repository: https://github.com/ELIXIREstonia/2026-03-05-R-basic
+Repository: https://github.com/ELIXIREstonia/2026-06-16-R-basic
 
 The main instructional materials are the R Markdown documents in this repository:
 
 - `R-basic-warmup.Rmd` — warm-up material for complete beginners
 - `R-basic.Rmd` — learner-facing workshop material
-- `R-basic-instructor.Rmd` — instructor notes and solutions
+- `R-basic-key.Rmd` — answer key with solutions
 
-R Markdown allows code (examples) and explanation/documentation to be in the same document in a nicely formatted, well structured manner. You can render the learner document locally with RStudio or from R with:
+## Getting started
+
+Open the repository folder as an RStudio project:
+
+1. Select **File > New Project > Existing Directory**.
+2. Choose the downloaded or cloned `2026-06-16-R-basic` folder.
+3. Open `R-basic-warmup.Rmd` or `R-basic.Rmd`.
+
+Using a project keeps relative paths such as `data/Islander_data.csv` working
+consistently.
+
+R Markdown allows code, explanation, and documentation to be kept in the same
+document. You can render the learner document from R with:
 
 ```r
 # render learner material
@@ -29,14 +41,14 @@ Learning outcomes for the training:
 
     -   Learners will be able to distinguish between primary R data structures, namely vectors, matrices, data frames, and lists.
 
-    -   They will be proficient in initializing and inspecting these structures using basic R functions.
+    -   They will practice initializing and inspecting these structures using basic R functions.
 
 2.  **Data Transformation with Tidyverse**:
 
-    -   Participants will gain proficiency in using the **`%>%`** pipe operator to chain together functions for data manipulation.
+    -   Participants will practice using the **`%>%`** pipe operator to chain together functions for data manipulation.
 
     -   They will understand and be able to apply essential tidyverse functions like **`select`**, **`rename`**, **`filter`**, **`mutate`**, **`group_by`**, **`summarize`**, and **`arrange`** to transform and analyze datasets.
-    -   They will also learn common data manipulations like **`pivot_wider`** and **`pivot_longer`**
+    -   They will be introduced to reshaping data with **`pivot_wider`** and **`pivot_longer`**.
 
 3.  **Data Categorization and Conditional Operations**:
 
@@ -44,23 +56,22 @@ Learning outcomes for the training:
 
 4.  **Application of Data Manipulation Techniques**:
 
-    -   By the end of the session, participants will have hands-on experience in applying the introduced concepts to real-world datasets, such as the "Memory Test on Drugged Islanders" dataset. They'll be able to group data, compute summary statistics, and create new columns based on specific criteria.
+    -   By the end of the session, participants will have applied the introduced concepts to the provided memory-test dataset. They will practice grouping data, computing summary statistics, and creating columns based on specified criteria.
 
 ### Course materials (at a glance)
 
-- Authors / date: Priit Adler & Nurlan Kerimov (2026-03-05).
+- Authors / date: Priit Adler & Nurlan Kerimov (2026-06-16).
 - How to read data: `readr::read_csv()`, `readr::read_tsv()`, and `readxl::read_excel()` (examples shown in `R-basic.Rmd`).
-- Tidyverse overview and common verbs taught: `%>%` (pipe), `filter()`, `mutate()`, `select()`, `rename()`, `arrange()`, `group_by()`, `summarize()`, `left_join()` (joins) and related helpers.
+- Tidyverse overview and common verbs taught: `%>%` (pipe), `filter()`, `mutate()`, `select()`, `rename()`, `arrange()`, `group_by()`, and `summarize()`.
 - Conditional operations and new columns: `case_when()` examples for creating categories (age groups, etc.).
-- Reshaping data: `tidyr::pivot_wider()` and `tidyr::pivot_longer()` with examples (`fish_encounters`, `relig_income`).
+- Reshaping data: `tidyr::pivot_longer()` and `tidyr::pivot_wider()` using the same example dataset as the other tidyverse demonstrations.
 - Practical dataset used in exercises: the "Memory Test on Drugged Islanders" dataset (Kaggle). Exercises include grouping, summarizing, dosage and age-group analyses, and comparing groups (happy/sad priming).
 
 ### Next step
 
-Take a look at our follow-up course on how to create compelling visualisations using R and ggplot2: https://github.com/ELIXIREstonia/2024-10-09-R-visualisation
+The follow-up course on creating visualisations with R and ggplot2 takes place on June 17, 2026:
+https://github.com/ELIXIREstonia/2026-06-17-R-visualisation
 
 ---
 
 License: see `LICENSE`.
-
-Feedback form is here: https://forms.gle/omANJ76dXUJt6XSy9

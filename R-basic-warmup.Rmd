@@ -1,6 +1,7 @@
 ---
 title: "R and RStudio Basics for Complete Beginners"
 author: "Nurlan Kerimov"
+date: "2026-06-16"
 output: html_document
 ---
 
@@ -16,8 +17,18 @@ You will learn the basics step by step:
 - Data types
 - Arithmetic operations
 - if/else conditions
-- Iterators (`for`, `while`)
+- Repeating code with `for` and `while`
 - Functions
+
+## Before you start: open the course as a project
+
+An RStudio project keeps the course files, data, and working directory together.
+In RStudio, select **File > New Project > Existing Directory**, choose the
+downloaded or cloned course folder, and create the project.
+
+The project folder should appear at the top of the **Files** pane. Code in these
+materials uses paths such as `data/Islander_data.csv`, which work when the
+project is opened from the course folder.
 
 ## How to run code in RStudio
 
@@ -135,7 +146,15 @@ Try it yourself: change `x` and `y` and predict outputs before running.
 
 # 6) if/else conditions
 
-Use `if` and `else` to make decisions.
+Comparisons produce either `TRUE` or `FALSE`. Common comparison operators are:
+
+- `==` equal to
+- `!=` not equal to
+- `<` and `>` less than and greater than
+- `<=` and `>=` less than or equal to and greater than or equal to
+
+Use `if` and `else` to run different code depending on the result of a
+comparison.
 
 ```{r}
 score <- 72
@@ -151,7 +170,7 @@ Try it yourself: set `score <- 45` and run again.
 
 ---
 
-# 7) Iterators: for and while
+# 7) Repeating code with for and while
 
 ## for loop
 
@@ -177,20 +196,6 @@ while (counter <= 3) {
 ```
 
 Try it yourself: change loop limits and run again.
-
-## foreach-style in R (using `lapply`)
-
-In many languages, people say "foreach". In base R, a beginner-friendly equivalent is often `lapply`.
-
-```{r}
-numbers <- c(2, 4, 6)
-
-lapply(numbers, function(n) {
-  n * 10
-})
-```
-
-This applies the same function to each element (similar to a foreach idea).
 
 ---
 
@@ -221,28 +226,14 @@ Complete this short exercise:
 4. Write a function `double_value()` that returns input multiplied by 2.
 
 ```{r}
-# 1
-daily_hours <- 6
-
-# 2
-if (daily_hours >= 8) {
-  message("Busy day")
-} else {
-  message("Light day")
-}
-
-# 3
-for (n in 1:daily_hours) {
-  print(n)
-}
-
-# 4
-double_value <- function(x) {
-  x * 2
-}
-
-double_value(daily_hours)
+# Write your solution here.
 ```
+
+Check your work:
+
+- With `daily_hours <- 6`, the condition should print `"Light day"`.
+- The loop should print the numbers 1 through 6.
+- `double_value(daily_hours)` should return 12.
 
 ---
 
@@ -255,7 +246,7 @@ You practiced:
 - Arithmetic
 - Code execution order
 - if/else logic
-- Loops (`for`, `while`, and foreach-style with `lapply`)
+- Loops (`for` and `while`)
 - Functions
 
 If something does not work, first run earlier lines or run the full chunk with the green **Run/Play** button.
